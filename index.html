@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-topbar">
+            <div>Contact +923074494732</div>
+            <div>www.todolist.com</div>
+            <div>InstaHandle @Dummyhandle</div>
+        </div>
+
+        <div class="header-heading">
+            <h1>To Do List App</h1>
+        </div>
+    </div>
+
+    <div class="main">
+        <form id="main-form">
+            <input type="text" id="task" name="message" placeholder="Enter Task">
+            <button class="submit" id="add-task">Add Task</button>
+            <p class="err"></p>
+        </form>
+        <div id="task-state"></div>
+        <div id="list">
+        </div>
+        <div id="history">
+            <button class="clear-all">Clear all</button>
+            <button class="clear-completed">Clear completed</button>
+            <button class="clear-pending">Clear pending</button>
+        </div>
+    </div>
+    </div>
+    <div class="footer">This is Footer</div> 
+        <script src="script.js"></script>
+</body>
+
+</html>
