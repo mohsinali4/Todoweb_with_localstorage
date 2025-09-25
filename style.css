@@ -10,7 +10,7 @@ body{
 button{
     cursor: pointer;
 }
-.header-topbar{
+/* .header-topbar{
     width: 100%;
     height: 30px;
     background-color: black;
@@ -21,7 +21,8 @@ button{
     position: fixed;
     top: 0;
     left: 0;
-}
+    z-index: 10;
+} */
 .header-heading{
     height: 200px;
     color: #111827;
@@ -31,8 +32,10 @@ button{
    font-size:1.5rem;
 }
 .task{
+    position: relative;
     width: 250px;
-    height: 250px;
+    min-height: 250px;
+    box-shadow: 0px 1px 15px rgb(215, 215, 215);
     border: 1px solid gray;
     border-radius: 8px;
     overflow: hidden;
@@ -43,7 +46,6 @@ button{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
     border-bottom: 2px solid gray;
     background-color: rgb(231, 231, 231);
 }
@@ -68,7 +70,21 @@ button{
 }
 .taskbottom{
     padding:5px;
+    margin-bottom: 25px;
+    overflow: auto;
 }
+.hidden {
+    display: none;
+}
+.read-more {
+    color: blue;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
 .err{
     color: red;
     font-size: 1rem;
@@ -80,15 +96,6 @@ button{
     color: gray;
 }
 
-.footer{
-    width: 100%;
-    height: 50px;
-    background-color: black;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
 #main-form{
     width:50%;
     margin: auto;
@@ -271,4 +278,110 @@ button{
 #edit-form button:hover {
     transform: scale(1.05);
     background-image: linear-gradient(#d30b72, #9813a4, #2f1fdc);
+}
+
+
+
+.task-time{
+    position: absolute;
+    bottom: 5px;
+    right: 10px;
+    font-size: 0.8rem;
+    color: gray;
+    padding: 5px;
+    font-size: 0.6rem;
+    background-image: linear-gradient(#f1b3d355, #e199e855, #968fe749);
+    border-radius: 10px;
+}
+/* Make form, task state, and history fluid */
+#main-form,
+#task-state,
+#history {
+    width: 90%;
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+/* Ensure footer doesn't overflow */
+.footer {
+    flex-wrap: wrap;
+    text-align: center;
+    padding: 10px;
+}
+
+
+/* for responsiveness */
+/* Tablet */
+@media screen and (max-width: 768px) {
+    .header-heading {
+        height: auto;
+        text-align: center;
+        padding: 20px 10px;
+    }
+
+    #main-form {
+        height: auto;
+        position: relative;
+    }
+
+    #add-task {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    #task-state,
+    #history {
+        flex-direction: column;
+        gap: 10px;
+        font-size: 1rem;
+    }
+
+    #history button {
+        width: 100%;
+    }
+}
+
+/* Phone */
+@media screen and (max-width: 480px) {
+    .header-topbar {
+        flex-direction: column;
+        font-size: 0.8rem;
+        height: auto;
+        padding: 5px 0;
+        text-align: center;
+    }
+
+    .tasktop .edit-task,
+    .done,
+    .delete {
+        font-size: 14px;
+        padding: 5px;
+    }
+
+    .taskbottom {
+        font-size: 0.9rem;
+    }
+
+    .task-time {
+        font-size: 0.6rem;
+    }
+
+    #edit-box {
+        width: 90%;
+        height: auto;
+    }
+
+    #edit-form textarea {
+        height: 100px;
+    }
+
+    #history {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #history button {
+        width: 100%;
+    }
 }

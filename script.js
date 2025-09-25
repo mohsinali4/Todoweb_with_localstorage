@@ -8,7 +8,7 @@ const clearAllBtn = document.querySelector("#history");
 window.onload = loadData
 const taskDb = [];
 
-
+document.getElementById("year").textContent = new Date().getFullYear();
 function loadData() {
     let tasks = JSON.parse(localStorage.getItem("task")) || [];
     taskDb.length = 0;
@@ -21,18 +21,39 @@ function updateDb() {
     loadData();
 }
 
+
 function updateTaskList() {
     let text = "";
-    for (i = 0; i < taskDb.length; i++) {
+    for (let i = 0; i < taskDb.length; i++) {
+        let task = taskDb[i];
         let className = "task";
-        if (taskDb[i].done == true) { className += " taskdone" }
+        let isLong = task.value.length > 260;
+        let shortText = task.value.slice(0, 260);
+        let fullText = task.value;
+        let taskContent = isLong
+            ? `${shortText}<span class="ellipsis">...</span><span class="full-text hidden">${fullText}</span><button class="read-more" data-id="${task.id}">Read More</button>`
+            : fullText;
+
+        if (task.done) {
+            className += " taskdone";
+        }
+
         text += `
-         <div class="${className}">
-            <div class="tasktop"><span class="sr">${i + 1}</span><button class="edit-task" data-id="${taskDb[i].id}"><i class="fa-solid fa-pen-to-square"></i></button><button class="done" data-id="${taskDb[i].id}"><i class="fa-solid fa-circle-check"></i></button><button class="delete" data-id="${taskDb[i].id}"><i class="fa-solid fa-trash"></i></button></div>
-            <div class="taskbottom"><p class="task-txt">${taskDb[i].value}</p></div>
-        </div>
+            <div class="${className}">
+                <div class="tasktop">
+                    <span class="sr">${i + 1}</span>
+                    <button class="edit-task" data-id="${task.id}"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button class="done" data-id="${task.id}"><i class="fa-solid fa-circle-check"></i></button>
+                    <button class="delete" data-id="${task.id}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="taskbottom">
+                    <p class="task-txt" data-id="${task.id}">${taskContent}</p>
+                </div>
+                <div class="task-time">Added ${timeAgo(new Date(task.id))}</div>
+            </div>
         `;
     }
+
     let stateText = "";
     if (taskDb.length === 0) {
         stateText = "No tasks added";
@@ -42,6 +63,25 @@ function updateTaskList() {
     }
     taskState.innerHTML = stateText;
     taskList.innerHTML = text;
+    taskList.addEventListener("click", (e) => {
+        const readBtn = e.target.closest(".read-more");
+        if (readBtn) {
+            const parentP = readBtn.closest(".taskbottom").querySelector(".task-txt");
+            const fullTextEl = parentP.querySelector(".full-text");
+            const ellipsis = parentP.querySelector(".ellipsis");
+
+            if (readBtn.textContent === "Read More") {
+                readBtn.textContent = "Read Less";
+                fullTextEl.classList.remove("hidden");
+                ellipsis.style.display = "none";
+            } else {
+                readBtn.textContent = "Read More";
+                fullTextEl.classList.add("hidden");
+                ellipsis.style.display = "inline";
+            }
+        }
+    });
+
 }
 
 
@@ -72,6 +112,10 @@ submitTask.addEventListener("click", (e) => {
         errMsg.textContent = "Task must contain some text";
         return;
     }
+    if (task.value.length >= 500) {
+        errMsg.textContent = "Task too long to add max 500char allowed";
+        return;
+    }
     let id = Date.now();
     taskDb.unshift({ id: id, value: task.value, done: false })
     task.value = '';
@@ -100,25 +144,15 @@ clearAllBtn.addEventListener("click", (e) => {
     }
 })
 taskList.addEventListener("click", (e) => {
-    const doneBtn = e.target.closest(".done");
-    const deleteBtn = e.target.closest(".delete");
-    const editBtn = e.target.closest(".edit-task");
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const id = btn.dataset.id;
 
-    if (doneBtn) {
-        const id = doneBtn.dataset.id;
-        markDone(id);
-    }
-
-    if (deleteBtn) {
-        const id = deleteBtn.dataset.id;
-        deleteTask(id);
-    }
-
-    if (editBtn) {
-        const id = editBtn.dataset.id;
-        openEditBox(id);
-    }
+  if (btn.classList.contains("done")) markDone(id);
+  if (btn.classList.contains("delete")) deleteTask(id);
+  if (btn.classList.contains("edit-task")) openEditBox(id);
 });
+
 
 
 function openEditBox(id) {
@@ -156,6 +190,10 @@ function handleEdit(id) {
         errMsg.textContent = "Task must contain some text";
         return;
     }
+    if (editTask.value.length >= 500) {
+        errMsg.textContent = "Task too long to add max 500char allowed";
+        return;
+    }
     for (let task of taskDb) {
         if (task.id == id) {
             task.value = editTask.value;
@@ -176,3 +214,25 @@ function closeEditBox() {
     }
 }
 
+function timeAgo(date) {
+    const now = new Date();
+    const diffInSeconds = Math.floor((now - date) / 1000);
+
+    const minutes = Math.floor(diffInSeconds / 60);
+    const hours = Math.floor(diffInSeconds / 3600);
+    const days = Math.floor(diffInSeconds / (3600 * 24));
+    const months = Math.floor(diffInSeconds / (3600 * 24 * 30));
+    const years = Math.floor(diffInSeconds / (3600 * 24 * 365));
+
+    if (years > 1) return `${years} years ago`;
+    if (years === 1) return '1 year ago';
+    if (months > 1) return `${months} months ago`;
+    if (months === 1) return '1 month ago';
+    if (days > 1) return `${days} days ago`;
+    if (days === 1) return '1 day ago';
+    if (hours > 1) return `${hours} hours ago`;
+    if (hours === 1) return '1 hour ago';
+    if (minutes > 1) return `${minutes} minutes ago`;
+    if (minutes === 1) return '1 minute ago';
+    return `${diffInSeconds} seconds ago`;
+}
